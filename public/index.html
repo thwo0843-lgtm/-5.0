@@ -48,7 +48,7 @@ let history=[], provider=null, ready=false, sending=false;
 function add(role,content){const box=$("messages");const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const d=document.createElement("div");d.className="msg "+role;d.textContent=content;box.append(d);while(box.children.length>80)box.firstElementChild.remove();if(nearBottom)box.scrollTop=box.scrollHeight}
 async function checkServer(){
  try{
-  const r=await fetch("/api/providers",{cache:"no-store"});
+  const r=await fetch("/api/providers",{cache:"no-store",signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw new Error("서버 연결 오류");
   const p=await r.json();
   const order=["gemini","groq","openai","deepseek","mistral","anthropic","offline"];
@@ -65,9 +65,10 @@ async function checkServer(){
    $("status").textContent="서버 연결은 됐어. 운영자가 AI 제공업체 키를 서버에 한 번 등록해야 답변할 수 있어. 사용자 화면에는 키가 노출되지 않아.";
   }
  }catch(e){
-  $("health").textContent="● 서버 연결 확인 필요";
-  $("providerStatus").textContent="연결 오류";
-  $("status").textContent="서버 연결 오류: "+(e.message||e);
+  provider="offline";ready=true;
+  $("health").textContent="● 오프라인 기본 대화";
+  $("providerStatus").textContent="서버 응답 지연 · 기본 대화 사용";
+  $("status").textContent="서버 응답이 늦어도 채팅 입력은 가능해. 기본 대화로 계속할게.";
  }
 }
 $("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant","새 대화를 시작했어. 무엇을 도와줄까? ✨");$("status").textContent=""};
@@ -163,19 +164,21 @@ async function send(){
  if(localAnswer){
   $("prompt").value="";add("user",value);history.push({role:"user",content:value});add("assistant",localAnswer);history.push({role:"assistant",content:localAnswer});$("status").textContent="즉시 응답 · 기본 대화";return;
  }
- if(!ready){$("status").textContent="서버 연결 확인 중이야. 간단한 일상 대화는 바로 답할 수 있어.";return;}
+ if(!ready){provider="offline";ready=true;}
  sending=true;const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);
  history.push({role:"user",content:value});$("status").textContent="서버에서 답변을 만들고 있어…";
  try{
-  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider,messages:history.slice(-12)})});
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:provider||"offline",messages:history.slice(-12)}),signal:AbortSignal.timeout(12000)});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(data.error||"AI 응답 오류");
   add("assistant",data.answer);history.push({role:"assistant",content:data.answer});
   $("status").textContent="응답 완료 · 서버형 AI";
  }catch(e){
-  $("status").textContent="오류: "+(e.message||e);
-  if(/API 키|등록되지/.test(e.message||"")){ready=false;$("health").textContent="● AI 엔진 설정 필요";}
-  history.pop();
+  const fallback=localSmallTalk(value)||"메시지를 받았어! 지금 서버 응답이 지연되고 있어. 잠시 후 다시 시도해 줘.";
+  add("assistant",fallback);history.push({role:"assistant",content:fallback});
+  $("status").textContent="서버 응답 지연 · 기본 대화로 응답했어";
+  if(/API 키|등록되지/.test(e.message||"")){$("health").textContent="● 기본 대화 모드";}
+  
  }finally{sending=false;button.disabled=false;}
 }
 $("send").onclick=send;
