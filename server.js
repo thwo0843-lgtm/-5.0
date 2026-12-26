@@ -44,7 +44,29 @@ const providers = {
   mistral: { env: "MISTRAL_API_KEY", url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest" }
 };
 
+function offlineReply(messages) {
+  const last = String(messages.at(-1)?.content || "").trim();
+  const lower = last.toLowerCase();
+  if (!last) return "메시지를 입력해 줘. 어떤 도움이 필요해?";
+  if (/^(안녕|안녕하세요|하이|ㅎㅇ|반가워)/.test(last)) return "안녕! 나는 이루 AI 5.0이야. 😊 궁금한 점이나 필요한 일을 편하게 말해 줘!";
+  if (/고마워|감사/.test(last)) return "천만에! 도움이 됐다니 기뻐. 더 필요한 게 있으면 편하게 말해 줘. ❤️";
+  if (/누구|이름|너는 뭐/.test(last)) return "나는 IRU AI 5.0이야. 지금은 외부 AI 키 없이 작동하는 기본 대화 모드라서 간단한 대화와 안내를 제공하고 있어.";
+  if (/도움|할 수 있|기능/.test(last)) return "기본 대화, 간단한 안내, 글쓰기 초안과 아이디어 정리를 도와줄 수 있어. 다만 최신 정보 검색이나 복잡한 추론은 AI 엔진 연결이 필요해.";
+  if (/시간|날짜|오늘/.test(last)) return "정확한 현재 시간이나 최신 날짜 정보는 기기 시계를 확인해 줘. 외부 정보 조회 기능은 아직 연결되지 않았어.";
+  if (/계산|\d+\s*[+*/-]\s*\d+/.test(last)) {
+    const m = last.match(/(-?\\d+(?:\\.\\d+)?)\\s*([+*/-])\\s*(-?\\d+(?:\\.\\d+)?)/);
+    if (m) {
+      const a = Number(m[1]), b = Number(m[3]);
+      const v = m[2] === "+" ? a + b : m[2] === "-" ? a - b : m[2] === "*" ? a * b : b === 0 ? null : a / b;
+      if (v !== null) return "계산 결과는 " + v + " 이야.";
+    }
+  }
+  if (/^.{1,30}(해줘|만들어줘|써줘|작성해줘)$/.test(last)) return "좋아! 도와줄게. 지금 기본 대화 모드에서는 간단한 초안과 아이디어를 제공할 수 있어. 원하는 내용과 분위기를 조금 더 알려주면 더 알맞게 정리해 줄게.";
+  return "메시지 잘 받았어! 😊 지금 IRU AI 5.0은 API 키 없이 작동하는 기본 대화 모드야. 간단한 대화와 안내는 가능하지만, 질문을 깊게 분석하거나 최신 정보를 찾아 답하는 기능은 AI 엔진 연결 후 사용할 수 있어.\n\n네가 보낸 내용: " + last;
+}
+
 async function ask(provider, messages) {
+  if (provider === "offline") return offlineReply(messages);
   const p = providers[provider];
   if (!p) throw new Error("지원하지 않는 AI 엔진입니다.");
   const key = process.env[p.env];
@@ -77,11 +99,11 @@ async function ask(provider, messages) {
 
 app.get("/api/providers", (_req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json(Object.fromEntries(Object.entries(providers).map(([k, v]) => [k, { configured: Boolean(process.env[v.env]) }])));
+  res.json({ ...Object.fromEntries(Object.entries(providers).map(([k, v]) => [k, { configured: Boolean(process.env[v.env]) }])), offline: { configured: true } });
 });
 app.post("/api/chat", async (req, res) => {
   try {
-    const { provider = "openai", messages = [] } = req.body || {};
+    const { provider = "offline", messages = [] } = req.body || {};
     if (!Array.isArray(messages) || messages.length < 1 || messages.length > 20) return res.status(400).json({ error: "대화 내용이 올바르지 않습니다." });
     const clean = messages.map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 12000) }));
     res.json({ answer: await ask(provider, clean), provider });
