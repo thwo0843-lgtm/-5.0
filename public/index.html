@@ -16,14 +16,14 @@ main{width:100%;max-width:850px;margin:12px auto 0;flex:1;display:flex;flex-dire
 .welcome{padding:8px 4px 18px}.welcome h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px;letter-spacing:-1.3px}.welcome p{margin:0;color:#aab4d2;line-height:1.6}
 .panel{background:#121a2c;border:1px solid #2a3552;border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:65vh;box-shadow:0 22px 70px #0005}
 .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #27314b}
-button,textarea{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
+button,input{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
 button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{background:#27334f}button:disabled{opacity:.5;cursor:wait}
 #providerStatus{font-size:12px;color:#9eacd0}
 .messages{flex:1;overflow:auto;max-height:58vh;padding:14px 2px}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:13px 16px;border-radius:16px;margin:10px 0;max-width:88%}
 .user{margin-left:auto;background:#514ba1}.assistant{background:#202b43;border:1px solid #303e5e}
 .status{font-size:12px;color:#aab5d5;min-height:20px;padding:4px 2px}
-.composer{display:flex;gap:10px;align-items:stretch}.composer textarea{flex:1;min-width:0;min-height:54px;max-height:160px;resize:vertical}
+.composer{display:flex;gap:10px;align-items:stretch}.composer input{flex:1;min-width:0;height:54px;min-height:54px;outline:none;contain:layout paint}
 .foot{font-size:11px;color:#7f8bab;text-align:center;padding:18px 0 4px}
 @media(max-width:600px){.shell{padding:16px 12px}.panel{padding:13px;border-radius:17px;min-height:70vh}.messages{max-height:60vh}.msg{max-width:96%}.composer{gap:7px}.composer button{padding:10px}.logo{font-size:22px}}
 </style>
@@ -37,7 +37,7 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 <div class="tools"><button id="loadModel" type="button">무료 AI 준비하기</button><button id="newChat" class="alt" type="button">새 대화</button><span id="providerStatus">모델을 처음 사용할 때 다운로드가 필요해.</span></div>
 <div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. '무료 AI 준비하기'를 눌러 모델을 준비한 다음 대화해 줘! ✨</div></div>
 <div id="status" class="status" aria-live="polite"></div>
-<div class="composer"><textarea id="prompt" placeholder="이루에게 메시지 보내기… (Enter 전송, Shift+Enter 줄바꿈)" aria-label="메시지 입력"></textarea><button id="send" type="button">전송</button></div>
+<div class="composer"><input id="prompt" type="text" autocomplete="off" enterkeyhint="send" placeholder="이루에게 메시지 보내기…" aria-label="메시지 입력"><button id="send" type="button">전송</button></div>
 </section>
 </main>
 <footer class="foot">IRU AI 5.0 · 무료 온디바이스 AI · 대화 내용은 이 브라우저 안에서 처리돼</footer>
@@ -81,6 +81,6 @@ async function send(){
  finally{button.disabled=false;$("prompt").focus()}
 }
 $("send").onclick=send;
-$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
 </script>
 </body></html>
