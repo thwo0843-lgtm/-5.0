@@ -30,64 +30,67 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 </head>
 <body>
 <div class="shell">
-<header><div><div class="logo">IRU <span>AI 5.0</span></div><div class="tag">NO LOGIN · NO API KEY · ON-DEVICE AI</div></div><div class="state" id="health">● 브라우저 AI 준비 중</div></header>
+<header><div><div class="logo">IRU <span>AI 5.0</span></div><div class="tag">NO LOGIN · SERVER AI</div></div><div class="state" id="health">● 브라우저 AI 준비 중</div></header>
 <main>
-<section class="welcome"><h1>안녕! 나는 이루야 ✨</h1><p>로그인도 API 키도 필요 없어. 내 기기에서 직접 실행되는 무료 AI야.</p></section>
+<section class="welcome"><h1>안녕! 나는 이루야 ✨</h1><p>로그인 없이 서버에서 AI가 답변해. 휴대폰은 채팅 화면만 처리해.</p></section>
 <section class="panel">
-<div class="tools"><button id="loadModel" type="button">무료 AI 준비하기</button><button id="newChat" class="alt" type="button">새 대화</button><span id="providerStatus">모델을 처음 사용할 때 다운로드가 필요해.</span></div>
-<div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. '무료 AI 준비하기'를 눌러 모델을 준비한 다음 대화해 줘! ✨</div></div>
+<div class="tools"><button id="newChat" class="alt" type="button">새 대화</button><span id="providerStatus">서버 AI 연결 확인 중…</span></div>
+<div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. 서버 AI 연결을 확인하고 있어. ✨</div></div>
 <div id="status" class="status" aria-live="polite"></div>
 <div class="composer"><input id="prompt" type="text" autocomplete="off" enterkeyhint="send" placeholder="이루에게 메시지 보내기…" aria-label="메시지 입력"><button id="send" type="button">전송</button></div>
 </section>
 </main>
-<footer class="foot">IRU AI 5.0 · 무료 온디바이스 AI · 대화 내용은 이 브라우저 안에서 처리돼</footer>
+<footer class="foot">IRU AI 5.0 · 서버형 AI · 대화는 서버에서 처리돼</footer>
 </div>
 <script>
-let CreateWebWorkerMLCEngine=null, aiWorker=null;
 const $=id=>document.getElementById(id);
-const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-let engine=null, loading=false, history=[];
+let history=[], provider=null, ready=false, sending=false;
 function add(role,content){const d=document.createElement("div");d.className="msg "+role;d.textContent=content;$("messages").append(d);$("messages").scrollTop=$("messages").scrollHeight}
-async function loadModel(){
- if(engine||loading)return engine;
- loading=true;$("loadModel").disabled=true;$("send").disabled=true;
- $("status").textContent="무료 AI 모델을 준비하고 있어. 첫 다운로드는 시간이 걸릴 수 있어…";
+async function checkServer(){
  try{
-  if(!CreateWebWorkerMLCEngine){
-   const webllm=await import("https://esm.sh/@mlc-ai/web-llm");
-   CreateWebWorkerMLCEngine=webllm.CreateWebWorkerMLCEngine;
+  const r=await fetch("/api/providers",{cache:"no-store"});
+  if(!r.ok)throw new Error("서버 연결 오류");
+  const p=await r.json();
+  const order=["gemini","groq","openai","deepseek","mistral","anthropic"];
+  provider=order.find(k=>p[k]?.configured)||null;
+  if(provider){
+   ready=true;
+   $("health").textContent="● 서버 AI 연결됨";
+   $("providerStatus").textContent="서버 AI · "+provider.toUpperCase();
+   $("status").textContent="준비 완료! 편하게 채팅해 줘. ✨";
+  }else{
+   ready=false;
+   $("health").textContent="● AI 엔진 설정 필요";
+   $("providerStatus").textContent="서버 AI 엔진 키 미등록";
+   $("status").textContent="서버 연결은 됐어. 운영자가 AI 제공업체 키를 서버에 한 번 등록해야 답변할 수 있어. 사용자 화면에는 키가 노출되지 않아.";
   }
-  const workerSource='import { WebWorkerMLCEngineHandler } from "https://esm.sh/@mlc-ai/web-llm"; const handler = new WebWorkerMLCEngineHandler(); self.onmessage = (msg) => handler.onmessage(msg);';
-  const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
-  aiWorker=new Worker(workerUrl,{type:"module"});
-  URL.revokeObjectURL(workerUrl);
-  engine=await CreateWebWorkerMLCEngine(aiWorker,MODEL,{initProgressCallback:p=>{$("status").textContent=p.text||"AI 모델 다운로드 중…"}});
-  $("health").textContent="● 무료 AI 사용 가능";
-  $("providerStatus").textContent="Qwen 0.5B · 기기에서 직접 실행";
-  $("status").textContent="준비 완료! 이제 이루에게 말을 걸어 봐. ✨";
-  return engine;
  }catch(e){
-  engine=null;if(aiWorker){aiWorker.terminate();aiWorker=null;} $("health").textContent="● 지원 여부 확인 필요";
-  const msg=String(e?.message||e);
-  $("status").textContent="AI 실행 실패: "+msg+" · 최신 Chrome에서 다시 시도해 줘. 기기가 WebGPU를 지원해야 해.";
-  throw e;
- }finally{loading=false;$("loadModel").disabled=false;$("send").disabled=false}
+  $("health").textContent="● 서버 연결 확인 필요";
+  $("providerStatus").textContent="연결 오류";
+  $("status").textContent="서버 연결 오류: "+(e.message||e);
+ }
 }
-$("loadModel").onclick=()=>loadModel().catch(()=>{});
 $("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant","새 대화를 시작했어. 무엇을 도와줄까? ✨");$("status").textContent=""};
 async function send(){
+ if(sending)return;
  const value=$("prompt").value.trim();if(!value)return;
- const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);
- history.push({role:"user",content:value});$("status").textContent="이루가 답변을 준비하고 있어…";
+ if(!ready){await checkServer();if(!ready)return;}
+ sending=true;const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);
+ history.push({role:"user",content:value});$("status").textContent="서버에서 답변을 만들고 있어…";
  try{
-  if(!engine)await loadModel();
-  const result=await engine.chat.completions.create({messages:[{role:"system",content:"너는 친절하고 자연스러운 한국어 AI 비서 이루야. 사용자의 질문에 정확하고 도움이 되게 답해."},...history.slice(-6)],temperature:0.6,max_tokens:256});
-  const answer=result.choices?.[0]?.message?.content||"답변을 만들지 못했어. 다시 말해 줄래?";
-  add("assistant",answer);history.push({role:"assistant",content:answer});$("status").textContent="응답 완료 · 내 기기에서 실행";
- }catch(e){$("status").textContent="오류: "+String(e?.message||e);history.pop();}
- finally{button.disabled=false;$("prompt").focus()}
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider,messages:history.slice(-12)})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||"AI 응답 오류");
+  add("assistant",data.answer);history.push({role:"assistant",content:data.answer});
+  $("status").textContent="응답 완료 · 서버형 AI";
+ }catch(e){
+  $("status").textContent="오류: "+(e.message||e);
+  if(/API 키|등록되지/.test(e.message||"")){ready=false;$("health").textContent="● AI 엔진 설정 필요";}
+  history.pop();
+ }finally{sending=false;button.disabled=false;$("prompt").focus()}
 }
 $("send").onclick=send;
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
+checkServer();
 </script>
 </body></html>
