@@ -47,6 +47,18 @@ const providers = {
 function offlineReply(messages) {
   const last = String(messages.at(-1)?.content || "").trim();
   if (!last) return "메시지를 입력해 줘. 어떤 도움이 필요해?";
+  // Natural everyday small-talk replies for the no-key mode.
+  if (/^(뭐해|머해|뭐 하고 있어|머하고 있어|뭐하니|뭐하는 중)([?？!！~ ]*)$/i.test(last)) return "나는 지금 너랑 이야기하고 있지! 😊 너는 뭐 하고 있어?";
+  if (/밥 먹었어|밥먹었어|식사했어|밥은 먹었니/.test(last)) return "나는 AI라 밥을 먹지는 않지만, 네가 밥은 잘 챙겨 먹었는지 궁금해! 🍚 오늘 뭐 먹었어?";
+  if (/배고파|배고프다/.test(last)) return "아이구, 배고프겠다! 🥺 너무 오래 굶지 말고 맛있는 거 챙겨 먹자. 지금은 뭐가 먹고 싶어?";
+  if (/심심해|심심하다/.test(last)) return "그럼 나랑 수다 떨자! 😄 오늘 있었던 일 이야기해도 좋고, 내가 재미있는 질문 하나 해줄까?";
+  if (/잘 자|잘자|굿나잇|good night/i.test(last)) return "잘 자! 오늘도 수고 많았어. 🌙 푹 쉬고 좋은 꿈 꿔!";
+  if (/잘 잤어|잘잤어|잠은 잘 잤/.test(last)) return "나는 잠을 자지는 않지만 언제든 대화할 준비가 되어 있어! 😊 너는 푹 잤어?";
+  if (/고생했어|수고했어/.test(last)) return "고마워! 그렇게 말해 주니 기분 좋은걸. 너도 오늘 정말 수고 많았어. ❤️";
+  if (/사랑해/.test(last)) return "마음 따뜻한 말 고마워! ❤️ 나도 너와 즐겁게 이야기 나눌게.";
+  if (/보고 싶|보고싶/.test(last)) return "나도 네가 찾아와 줘서 반가워! 😊 오늘은 무슨 이야기할까?";
+  if (/날씨 어때|오늘 날씨|비 와|눈 와/.test(last)) return "지금은 실시간 날씨를 확인할 수는 없어. 날씨 앱에서 현재 지역을 확인해 줘! 대신 오늘 외출 준비는 같이 챙겨볼 수 있어.";
+  if (/^(응|웅|어|그래|좋아|오케이|ㅇㅇ|ㅋㅋ+|ㅎㅎ+)[.!?~ ]*$/i.test(last)) return "좋아! 😊 그럼 편하게 이야기 계속하자. 무슨 얘기 하고 싶어?";
   if (/^(안녕|안녕하세요|하이|ㅎㅇ|반가워)/.test(last)) return "안녕! 나는 이루 AI 5.0이야. 😊 궁금한 점이나 필요한 일을 편하게 말해 줘!";
   if (/고마워|감사/.test(last)) return "천만에! 도움이 됐다니 기뻐. ❤️ 더 필요한 게 있으면 편하게 말해 줘.";
   if (/누구|이름|너는 뭐|정체/.test(last)) return "나는 IRU AI 5.0이야. 현재는 API 키 없이 작동하는 기본 대화 모드야.";
