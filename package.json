@@ -1,12 +1,1 @@
-{
-  "name": "iru-ai-5",
-  "version": "5.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "node server.mjs"
-  },
-  "engines": {
-    "node": ">=20"
-  }
-}
+{"name":"iru-ai-5","version":"5.0.0","private":true,"type":"module","scripts":{"start":"node server.js"},"engines":{"node":">=20"},"dependencies":{"@supabase/supabase-js":"^2.89.0","express":"^5.2.1"}}
