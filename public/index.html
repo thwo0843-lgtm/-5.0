@@ -40,7 +40,7 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 <div class="composer"><input id="prompt" type="text" autocomplete="off" enterkeyhint="send" placeholder="이루에게 메시지 보내기…" aria-label="메시지 입력"><button id="send" type="button">전송</button></div>
 </section>
 </main>
-<footer class="foot">IRU AI 5.0 · LIGHT CHAT</footer>
+<footer class="foot">IRU AI 5.0 · NO-KEY BASIC CHAT</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -51,13 +51,13 @@ async function checkServer(){
   const r=await fetch("/api/providers",{cache:"no-store"});
   if(!r.ok)throw new Error("서버 연결 오류");
   const p=await r.json();
-  const order=["gemini","groq","openai","deepseek","mistral","anthropic"];
+  const order=["gemini","groq","openai","deepseek","mistral","anthropic","offline"];
   provider=order.find(k=>p[k]?.configured)||null;
   if(provider){
    ready=true;
-   $("health").textContent="● 서버 AI 연결됨";
-   $("providerStatus").textContent="서버 AI · "+provider.toUpperCase();
-   $("status").textContent="준비 완료! 편하게 채팅해 줘. ✨";
+   $("health").textContent=provider==="offline"?"● 기본 대화 모드":"● 서버 AI 연결됨";
+   $("providerStatus").textContent=provider==="offline"?"키 없는 기본 대화 모드":"서버 AI · "+provider.toUpperCase();
+   $("status").textContent=provider==="offline"?"API 키 없이 기본 대화가 가능해. 고급 AI 답변은 엔진 연결이 필요해.":"준비 완료! 편하게 채팅해 줘. ✨";
   }else{
    ready=false;
    $("health").textContent="● AI 엔진 설정 필요";
@@ -74,7 +74,7 @@ $("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant",
 async function send(){
  if(sending)return;
  const value=$("prompt").value.trim();if(!value)return;
- if(!ready){$("status").textContent="채팅 입력은 사용할 수 있어. 실제 AI 답변은 운영자가 서버에 AI 엔진을 연결한 뒤 가능해.";return;}
+ if(!ready){$("status").textContent="기본 대화 모드를 확인하고 있어. 잠시 후 다시 보내 줘.";return;}
  sending=true;const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);
  history.push({role:"user",content:value});$("status").textContent="서버에서 답변을 만들고 있어…";
  try{
