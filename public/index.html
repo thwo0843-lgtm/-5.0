@@ -1,14 +1,54 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101322"><title>IRU AI 5.0</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>IRU AI 5.0</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b1020;color:#eef1ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#29346b 0,transparent 48%),#0b1020}.wrap{max-width:1000px;margin:auto;padding:24px 16px;min-height:100vh;display:flex;flex-direction:column}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;font-weight:850;letter-spacing:-1px}.brand span{color:#a9a4ff}.sub{color:#9aa4c5;font-size:12px;margin-top:4px}.panel{margin:26px auto 0;width:100%;max-width:820px;background:#141a2c;border:1px solid #29324c;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005}select,textarea,button{font:inherit;border-radius:12px;border:1px solid #35405e;background:#0d1426;color:#f4f5ff;padding:12px}button{cursor:pointer;background:#7568ed;border:0;font-weight:700}button.secondary{background:#27314b}button:disabled{opacity:.5;cursor:not-allowed}.chat{display:flex;flex-direction:column;min-height:70vh}.messages{flex:1;overflow:auto;max-height:62vh;padding:8px 2px}.msg{padding:14px 16px;border-radius:16px;margin:10px 0;max-width:88%;white-space:pre-wrap;line-height:1.6}.user{margin-left:auto;background:#4c4b9c}.assistant{background:#202a42;border:1px solid #303d5c}.composer{display:flex;gap:10px;margin-top:14px}.composer textarea{flex:1;resize:vertical;min-height:52px;max-height:160px}.hint,.status{color:#9ba7c7;font-size:12px}.status{margin:10px 0;min-height:18px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar select{max-width:220px}.title{font-size:25px;font-weight:800;margin:4px 0 8px}.muted{color:#a5afcc;line-height:1.6}@media(max-width:600px){.panel{padding:16px;margin-top:18px}.top{align-items:flex-start}.brand{font-size:21px}.chat{min-height:74vh}.messages{max-height:62vh}.msg{max-width:96%}}
-</style></head><body><main class="wrap"><header class="top"><div><div class="brand">IRU <span>AI 5.0</span></div><div class="sub">YOUR MULTI-AI MATE · OPEN ACCESS</div></div><div class="hint">바로 대화하기</div></header>
-<section class="panel chat"><div class="toolbar"><select id="provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option></select><button id="newChat" class="secondary">새 대화</button><span id="providerStatus" class="hint">AI 연결 상태 확인 중…</span></div><div id="messages" class="messages"><div class="msg assistant">안녕! 나는 이루 AI 5.0이야. 바로 대화할 수 있어! ✨</div></div><div id="status" class="status"></div><div class="composer"><textarea id="prompt" placeholder="이루에게 메시지 보내기… (Enter 전송, Shift+Enter 줄바꿈)"></textarea><button id="send">전송</button></div><p class="hint">대화는 현재 브라우저 화면에만 유지됩니다. API 사용량은 운영자 계정에 청구될 수 있습니다.</p></section><footer class="sub" style="text-align:center;margin-top:auto;padding:24px 0 4px">IRU AI 5.0 · Public AI chat · Provider keys secured server-side</footer></main>
+:root{color-scheme:dark;font-family:Inter,Pretendard,system-ui,sans-serif;background:#090d19;color:#f4f5ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#30356c 0,transparent 48%),#090d19}
+.shell{max-width:1050px;min-height:100vh;margin:auto;padding:24px 18px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 2px 20px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}.logo span{color:#a99cff}.tag{font-size:12px;color:#9ca7c9;margin-top:5px}
+.state{font-size:12px;color:#b9c3e4;border:1px solid #303958;border-radius:99px;padding:8px 12px}
+main{width:100%;max-width:850px;margin:12px auto 0;flex:1;display:flex;flex-direction:column}
+.welcome{padding:8px 4px 18px}.welcome h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px;letter-spacing:-1.3px}.welcome p{margin:0;color:#aab4d2;line-height:1.6}
+.panel{background:#121a2c;border:1px solid #2a3552;border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:65vh;box-shadow:0 22px 70px #0005}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #27314b}
+select,textarea,button{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
+select{max-width:250px}button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{background:#27334f}button:disabled{opacity:.5;cursor:wait}
+#providerStatus{font-size:12px;color:#9eacd0}
+.messages{flex:1;overflow:auto;max-height:58vh;padding:14px 2px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:13px 16px;border-radius:16px;margin:10px 0;max-width:88%}
+.user{margin-left:auto;background:#514ba1}.assistant{background:#202b43;border:1px solid #303e5e}
+.status{font-size:12px;color:#aab5d5;min-height:20px;padding:4px 2px}
+.composer{display:flex;gap:10px;align-items:stretch}.composer textarea{flex:1;min-width:0;min-height:54px;max-height:160px;resize:vertical}
+.foot{font-size:11px;color:#7f8bab;text-align:center;padding:18px 0 4px}
+@media(max-width:600px){.shell{padding:16px 12px}.panel{padding:13px;border-radius:17px;min-height:70vh}.messages{max-height:60vh}.msg{max-width:96%}.composer{gap:7px}.composer button{padding:10px}.logo{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="logo">IRU <span>AI 5.0</span></div><div class="tag">YOUR MULTI-AI MATE</div></div><div class="state" id="health">● 서비스 연결 확인 중</div></header>
+<main>
+<section class="welcome"><h1>안녕! 나는 이루야 ✨</h1><p>원하는 AI 엔진을 선택하고 바로 대화를 시작해 봐.</p></section>
+<section class="panel">
+<div class="tools"><select id="provider" aria-label="AI 엔진 선택"><option value="openai">OpenAI</option><option value="anthropic">Claude</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option></select><button id="newChat" class="alt" type="button">새 대화</button><span id="providerStatus">AI 엔진 확인 중…</span></div>
+<div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. 궁금한 점이나 하고 싶은 일을 편하게 말해 줘!</div></div>
+<div id="status" class="status" aria-live="polite"></div>
+<div class="composer"><textarea id="prompt" placeholder="이루에게 메시지 보내기… (Enter 전송, Shift+Enter 줄바꿈)" aria-label="메시지 입력"></textarea><button id="send" type="button">전송</button></div>
+</section>
+</main>
+<footer class="foot">IRU AI 5.0 · Multi-AI public chat</footer>
+</div>
 <script>
 const $=id=>document.getElementById(id);let history=[];
 function add(role,content){const d=document.createElement("div");d.className="msg "+role;d.textContent=content;$("messages").append(d);$("messages").scrollTop=$("messages").scrollHeight}
-async function refreshProviders(){try{const r=await fetch("/api/providers"),d=await r.json();const n=Object.values(d).filter(x=>x.configured).length;$("providerStatus").textContent=n+"개 AI 엔진 API 키 등록됨";for(const [k,v] of Object.entries(d)){const o=$("provider").querySelector('option[value="'+k+'"]');if(o)o.textContent=o.textContent.replace(/ ✓$| \(API 키 없음\)$/,"")+(v.configured?" ✓":" (API 키 없음)");}}catch{$("providerStatus").textContent="AI 연결 상태 확인 실패"}}
-$("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant","새 대화를 시작해볼까? ✨");$("status").textContent=""};
-async function send(){const text=$("prompt").value.trim();if(!text)return;const btn=$("send");btn.disabled=true;$("prompt").value="";add("user",text);history.push({role:"user",content:text});$("status").textContent="이루가 생각하고 있어…";try{const response=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:$("provider").value,messages:history.slice(-20)})});const data=await response.json();if(!response.ok)throw Error(data.error||"요청 실패");add("assistant",data.answer);history.push({role:"assistant",content:data.answer});$("status").textContent="완료 · "+data.provider}catch(e){$("status").textContent="오류: "+e.message}finally{btn.disabled=false;$("prompt").focus()}}
-$("send").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});refreshProviders();
-</script></body></html>
+async function checkService(){try{const r=await fetch("/healthz");if(!r.ok)throw Error();$("health").textContent="● 서비스 정상";}catch{$("health").textContent="● 서버 연결 확인 필요"}}
+async function refreshProviders(){try{const r=await fetch("/api/providers");if(!r.ok)throw Error();const data=await r.json();const count=Object.values(data).filter(v=>v.configured).length;$("providerStatus").textContent=count+"개 AI 엔진 연결 준비됨";for(const [k,v] of Object.entries(data)){const o=$("provider").querySelector('option[value="'+k+'"]');if(o)o.textContent=o.textContent.replace(/ ✓$| \(키 미등록\)$/,"")+(v.configured?" ✓":" (키 미등록)");}}catch{$("providerStatus").textContent="AI 엔진 상태 확인 실패"}}
+$("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant","새 대화를 시작했어. 무엇을 도와줄까? ✨");$("status").textContent=""};
+async function send(){const value=$("prompt").value.trim();if(!value)return;const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);history.push({role:"user",content:value});$("status").textContent="이루가 답변을 준비하고 있어…";try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:$("provider").value,messages:history.slice(-20)})});const data=await r.json();if(!r.ok)throw Error(data.error||"요청을 처리하지 못했어.");add("assistant",data.answer);history.push({role:"assistant",content:data.answer});$("status").textContent="응답 완료 · "+data.provider;}catch(e){$("status").textContent="오류: "+e.message;}finally{button.disabled=false;$("prompt").focus()}}
+$("send").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});checkService();refreshProviders();
+</script>
+</body></html>
