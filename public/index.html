@@ -7,14 +7,14 @@
 <title>IRU AI 5.0</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,Pretendard,system-ui,sans-serif;background:#090d19;color:#f4f5ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#30356c 0,transparent 48%),#090d19}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090d19}
 .shell{max-width:1050px;min-height:100vh;margin:auto;padding:24px 18px;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 2px 20px}
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px}.logo span{color:#a99cff}.tag{font-size:12px;color:#9ca7c9;margin-top:5px}
 .state{font-size:12px;color:#b9c3e4;border:1px solid #303958;border-radius:99px;padding:8px 12px}
 main{width:100%;max-width:850px;margin:12px auto 0;flex:1;display:flex;flex-direction:column}
 .welcome{padding:8px 4px 18px}.welcome h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px;letter-spacing:-1.3px}.welcome p{margin:0;color:#aab4d2;line-height:1.6}
-.panel{background:#121a2c;border:1px solid #2a3552;border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:65vh;box-shadow:0 22px 70px #0005}
+.panel{background:#121a2c;border:1px solid #2a3552;border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:65vh;box-shadow:none}
 .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #27314b}
 button,input{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
 button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{background:#27334f}button:disabled{opacity:.5;cursor:wait}
@@ -43,7 +43,7 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 <footer class="foot">IRU AI 5.0 · 무료 온디바이스 AI · 대화 내용은 이 브라우저 안에서 처리돼</footer>
 </div>
 <script>
-let CreateMLCEngine=null;
+let CreateWebWorkerMLCEngine=null, aiWorker=null;
 const $=id=>document.getElementById(id);
 const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 let engine=null, loading=false, history=[];
@@ -53,14 +53,21 @@ async function loadModel(){
  loading=true;$("loadModel").disabled=true;$("send").disabled=true;
  $("status").textContent="무료 AI 모델을 준비하고 있어. 첫 다운로드는 시간이 걸릴 수 있어…";
  try{
-  if(!CreateMLCEngine){const webllm=await import("https://esm.sh/@mlc-ai/web-llm");CreateMLCEngine=webllm.CreateMLCEngine;}
-  engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{$("status").textContent=p.text||"AI 모델 다운로드 중…"}});
+  if(!CreateWebWorkerMLCEngine){
+   const webllm=await import("https://esm.sh/@mlc-ai/web-llm");
+   CreateWebWorkerMLCEngine=webllm.CreateWebWorkerMLCEngine;
+  }
+  const workerSource='import { WebWorkerMLCEngineHandler } from "https://esm.sh/@mlc-ai/web-llm"; const handler = new WebWorkerMLCEngineHandler(); self.onmessage = (msg) => handler.onmessage(msg);';
+  const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+  aiWorker=new Worker(workerUrl,{type:"module"});
+  URL.revokeObjectURL(workerUrl);
+  engine=await CreateWebWorkerMLCEngine(aiWorker,MODEL,{initProgressCallback:p=>{$("status").textContent=p.text||"AI 모델 다운로드 중…"}});
   $("health").textContent="● 무료 AI 사용 가능";
   $("providerStatus").textContent="Qwen 0.5B · 기기에서 직접 실행";
   $("status").textContent="준비 완료! 이제 이루에게 말을 걸어 봐. ✨";
   return engine;
  }catch(e){
-  engine=null;$("health").textContent="● 지원 여부 확인 필요";
+  engine=null;if(aiWorker){aiWorker.terminate();aiWorker=null;} $("health").textContent="● 지원 여부 확인 필요";
   const msg=String(e?.message||e);
   $("status").textContent="AI 실행 실패: "+msg+" · 최신 Chrome에서 다시 시도해 줘. 기기가 WebGPU를 지원해야 해.";
   throw e;
