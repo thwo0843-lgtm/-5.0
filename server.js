@@ -15,7 +15,7 @@ app.get("/", (_req, res) => {
   res.set("Expires", "0");
   res.sendFile(path.join(root, "public", "index.html"));
 });
-app.get(["/login", "/signin", "/signup", "/register", "/auth", "/auth/*"], (_req, res) => res.redirect(302, "/"));
+app.get(/^\/(login|signin|signup|register|auth)(\/.*)?$/, (_req, res) => res.redirect(302, "/"));
 app.use(express.static(path.join(root, "public"), { etag: false, maxAge: 0, setHeaders(res) {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate");
 }}));
