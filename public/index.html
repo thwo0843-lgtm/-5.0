@@ -103,13 +103,13 @@ for(const [group,words] of Object.entries(phraseGroups)){
   }
 }
 function localSmallTalk(value){
- const s=value.trim().replace(/[.!?？！，,~ㅋㅎㅠㅜ\\s]+$/g,"").replace(/\\s+/g," ");
+ const s=value.trim().replace(/[.!?？！，,~ㅋㅎㅠㅜ\s]+$/g,"").replace(/\s+/g," ");
  if(/^(뭐해|머해|뭐 하고 있어|머하고 있어|뭐하니|뭐하는 중)$/.test(s)) return "나는 지금 너랑 이야기하고 있지! 😊 너는 뭐 하고 있어?";
- if(/밥\\s*먹었어|식사했어|밥은 먹었니/.test(s)) return "나는 AI라 밥을 먹지는 않지만, 네가 밥은 잘 챙겨 먹었는지 궁금해! 🍚 오늘 뭐 먹었어?";
+ if(/밥\s*먹었어|식사했어|밥은 먹었니/.test(s)) return "나는 AI라 밥을 먹지는 않지만, 네가 밥은 잘 챙겨 먹었는지 궁금해! 🍚 오늘 뭐 먹었어?";
  if(/배고파|배고프다/.test(s)) return "아이구, 배고프겠다! 🥺 맛있는 거 챙겨 먹자. 지금은 뭐가 먹고 싶어?";
  if(/심심해|심심하다/.test(s)) return "그럼 나랑 수다 떨자! 😄 오늘 무슨 일 있었어?";
- if(/잘\\s*자|굿나잇|good night/i.test(s)) return "잘 자! 오늘도 수고 많았어. 🌙 푹 쉬고 좋은 꿈 꿔!";
- if(/잘\\s*잤어|잠은 잘 잤/.test(s)) return "나는 잠을 자지는 않지만 언제든 대화할 준비가 되어 있어! 😊 너는 푹 잤어?";
+ if(/잘\s*자|굿나잇|good night/i.test(s)) return "잘 자! 오늘도 수고 많았어. 🌙 푹 쉬고 좋은 꿈 꿔!";
+ if(/잘\s*잤어|잠은 잘 잤/.test(s)) return "나는 잠을 자지는 않지만 언제든 대화할 준비가 되어 있어! 😊 너는 푹 잤어?";
  if(/고마워|감사/.test(s)) return "천만에! 😊 또 필요한 거 있으면 편하게 말해 줘.";
  if(/사랑해/.test(s)) return "따뜻한 말 고마워! ❤️ 나도 너와 즐겁게 이야기 나눌게.";
  if(/보고 싶|보고싶/.test(s)) return "찾아와 줘서 반가워! 😊 오늘은 무슨 이야기할까?";
