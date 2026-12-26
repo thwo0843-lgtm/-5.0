@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#090d19"><meta name="color-scheme" content="dark">
 <title>IRU AI 5.0</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,Pretendard,system-ui,sans-serif;background:#090d19;color:#f4f5ff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090d19}
-.shell{max-width:1050px;min-height:100vh;margin:auto;padding:24px 18px;display:flex;flex-direction:column}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;background:#090d19}
+.shell{max-width:1050px;min-height:100vh;min-height:100svh;margin:auto;padding:24px 18px;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 2px 20px}
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px}.logo span{color:#a99cff}.tag{font-size:12px;color:#9ca7c9;margin-top:5px}
 .state{font-size:12px;color:#b9c3e4;border:1px solid #303958;border-radius:99px;padding:8px 12px}
@@ -19,8 +19,8 @@ main{width:100%;max-width:850px;margin:12px auto 0;flex:1;display:flex;flex-dire
 button,input{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
 button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{background:#27334f}button:disabled{opacity:.5;cursor:wait}
 #providerStatus{font-size:12px;color:#9eacd0}
-.messages{flex:1;overflow-y:auto;overscroll-behavior:contain;max-height:58vh;padding:12px 2px;-webkit-overflow-scrolling:touch}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:12px 14px;border-radius:14px;margin:8px 0;max-width:88%;contain:content}
+.messages{flex:1;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:auto;max-height:58vh;padding:12px 2px;-webkit-overflow-scrolling:touch;contain:layout style}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:12px 14px;border-radius:14px;margin:8px 0;max-width:88%;contain:content;content-visibility:auto;contain-intrinsic-size:auto 56px}
 .user{margin-left:auto;background:#514ba1}.assistant{background:#202b43;border:1px solid #303e5e}
 .status{font-size:12px;color:#aab5d5;min-height:20px;padding:4px 2px}
 .composer{display:flex;gap:10px;align-items:stretch}.composer input{flex:1;min-width:0;height:54px;min-height:54px;outline:none;contain:none;appearance:none;-webkit-appearance:none;font-size:16px;line-height:1.4;touch-action:manipulation}
@@ -30,22 +30,22 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 </head>
 <body>
 <div class="shell">
-<header><div><div class="logo">IRU <span>AI 5.0</span></div><div class="tag">NO LOGIN · SERVER AI</div></div><div class="state" id="health">● 브라우저 AI 준비 중</div></header>
+<header><div><div class="logo">IRU <span>AI 5.0</span></div><div class="tag">NO LOGIN · LIGHT CHAT</div></div><div class="state" id="health">● 화면 최적화 모드</div></header>
 <main>
-<section class="welcome"><h1>안녕! 나는 이루야 ✨</h1><p>로그인 없이 서버에서 AI가 답변해. 휴대폰은 채팅 화면만 처리해.</p></section>
+<section class="welcome"><h1>안녕! 나는 이루야 ✨</h1><p>로그인 없이 가벼운 채팅 화면으로 작동해. AI 답변 기능은 서버 엔진 연결 후 사용할 수 있어.</p></section>
 <section class="panel">
 <div class="tools"><button id="newChat" class="alt" type="button">새 대화</button><span id="providerStatus">서버 AI 연결 확인 중…</span></div>
-<div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. 서버 AI 연결을 확인하고 있어. ✨</div></div>
+<div id="messages" class="messages"><div class="msg assistant">안녕! 이루 AI 5.0이야. 채팅 화면은 가볍게 작동해. ✨</div></div>
 <div id="status" class="status" aria-live="polite"></div>
 <div class="composer"><input id="prompt" type="text" autocomplete="off" enterkeyhint="send" placeholder="이루에게 메시지 보내기…" aria-label="메시지 입력"><button id="send" type="button">전송</button></div>
 </section>
 </main>
-<footer class="foot">IRU AI 5.0 · 서버형 AI · 대화는 서버에서 처리돼</footer>
+<footer class="foot">IRU AI 5.0 · LIGHT CHAT</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 let history=[], provider=null, ready=false, sending=false;
-function add(role,content){const d=document.createElement("div");d.className="msg "+role;d.textContent=content;$("messages").append(d);$("messages").scrollTop=$("messages").scrollHeight}
+function add(role,content){const box=$("messages");const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const d=document.createElement("div");d.className="msg "+role;d.textContent=content;box.append(d);while(box.children.length>80)box.firstElementChild.remove();if(nearBottom)box.scrollTop=box.scrollHeight}
 async function checkServer(){
  try{
   const r=await fetch("/api/providers",{cache:"no-store"});
@@ -74,7 +74,7 @@ $("newChat").onclick=()=>{history=[];$("messages").innerHTML="";add("assistant",
 async function send(){
  if(sending)return;
  const value=$("prompt").value.trim();if(!value)return;
- if(!ready){await checkServer();if(!ready)return;}
+ if(!ready){$("status").textContent="채팅 입력은 사용할 수 있어. 실제 AI 답변은 운영자가 서버에 AI 엔진을 연결한 뒤 가능해.";return;}
  sending=true;const button=$("send");button.disabled=true;$("prompt").value="";add("user",value);
  history.push({role:"user",content:value});$("status").textContent="서버에서 답변을 만들고 있어…";
  try{
@@ -87,7 +87,7 @@ async function send(){
   $("status").textContent="오류: "+(e.message||e);
   if(/API 키|등록되지/.test(e.message||"")){ready=false;$("health").textContent="● AI 엔진 설정 필요";}
   history.pop();
- }finally{sending=false;button.disabled=false;$("prompt").focus()}
+ }finally{sending=false;button.disabled=false;}
 }
 $("send").onclick=send;
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
