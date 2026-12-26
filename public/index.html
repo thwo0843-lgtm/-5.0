@@ -74,7 +74,7 @@ async function send(){
  history.push({role:"user",content:value});$("status").textContent="이루가 답변을 준비하고 있어…";
  try{
   if(!engine)await loadModel();
-  const result=await engine.chat.completions.create({messages:[{role:"system",content:"너는 친절하고 자연스러운 한국어 AI 비서 이루야. 사용자의 질문에 정확하고 도움이 되게 답해."},...history.slice(-12)],temperature:0.7,max_tokens:700});
+  const result=await engine.chat.completions.create({messages:[{role:"system",content:"너는 친절하고 자연스러운 한국어 AI 비서 이루야. 사용자의 질문에 정확하고 도움이 되게 답해."},...history.slice(-6)],temperature:0.6,max_tokens:256});
   const answer=result.choices?.[0]?.message?.content||"답변을 만들지 못했어. 다시 말해 줄래?";
   add("assistant",answer);history.push({role:"assistant",content:answer});$("status").textContent="응답 완료 · 내 기기에서 실행";
  }catch(e){$("status").textContent="오류: "+String(e?.message||e);history.pop();}
