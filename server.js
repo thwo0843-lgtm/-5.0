@@ -54,7 +54,7 @@ function offlineReply(messages) {
   if (/도움|할 수 있|기능/.test(last)) return "기본 대화, 간단한 안내, 글쓰기 초안과 아이디어 정리를 도와줄 수 있어. 다만 최신 정보 검색이나 복잡한 추론은 AI 엔진 연결이 필요해.";
   if (/시간|날짜|오늘/.test(last)) return "정확한 현재 시간이나 최신 날짜 정보는 기기 시계를 확인해 줘. 외부 정보 조회 기능은 아직 연결되지 않았어.";
   if (/계산|\d+\s*[+*/-]\s*\d+/.test(last)) {
-    const m = last.match(/(-?\\d+(?:\\.\\d+)?)\\s*([+*/-])\\s*(-?\\d+(?:\\.\\d+)?)/);
+    const m = last.match(/(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)/);
     if (m) {
       const a = Number(m[1]), b = Number(m[3]);
       const v = m[2] === "+" ? a + b : m[2] === "-" ? a - b : m[2] === "*" ? a * b : b === 0 ? null : a / b;
