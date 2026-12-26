@@ -43,7 +43,7 @@ button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{bac
 <footer class="foot">IRU AI 5.0 · 무료 온디바이스 AI · 대화 내용은 이 브라우저 안에서 처리돼</footer>
 </div>
 <script type="module">
-import { CreateMLCEngine } from "https://esm.sh/@mlc-ai/web-llm";
+let CreateMLCEngine=null;
 const $=id=>document.getElementById(id);
 const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 let engine=null, loading=false, history=[];
@@ -53,6 +53,7 @@ async function loadModel(){
  loading=true;$("loadModel").disabled=true;$("send").disabled=true;
  $("status").textContent="무료 AI 모델을 준비하고 있어. 첫 다운로드는 시간이 걸릴 수 있어…";
  try{
+  if(!CreateMLCEngine){const webllm=await import("https://esm.sh/@mlc-ai/web-llm");CreateMLCEngine=webllm.CreateMLCEngine;}
   engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{$("status").textContent=p.text||"AI 모델 다운로드 중…"}});
   $("health").textContent="● 무료 AI 사용 가능";
   $("providerStatus").textContent="Qwen 0.5B · 기기에서 직접 실행";
