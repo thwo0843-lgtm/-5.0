@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#090d19"><meta name="color-scheme" content="dark">
 <title>IRU AI 5.0</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,Pretendard,system-ui,sans-serif;background:#090d19;color:#f4f5ff}
+:root{color-scheme:dark;font-family:Inter,Pretendard,system-ui,sans-serif;background:#090d19;color:#f4f5ff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090d19}
 .shell{max-width:1050px;min-height:100vh;margin:auto;padding:24px 18px;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 2px 20px}
@@ -19,11 +19,11 @@ main{width:100%;max-width:850px;margin:12px auto 0;flex:1;display:flex;flex-dire
 button,input{font:inherit;color:#f5f6ff;border:1px solid #35415f;background:#0c1324;border-radius:12px;padding:11px 13px}
 button{cursor:pointer;border:0;background:#796cf1;font-weight:750}button.alt{background:#27334f}button:disabled{opacity:.5;cursor:wait}
 #providerStatus{font-size:12px;color:#9eacd0}
-.messages{flex:1;overflow:auto;max-height:58vh;padding:14px 2px}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:13px 16px;border-radius:16px;margin:10px 0;max-width:88%}
+.messages{flex:1;overflow-y:auto;overscroll-behavior:contain;max-height:58vh;padding:12px 2px;-webkit-overflow-scrolling:touch}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:12px 14px;border-radius:14px;margin:8px 0;max-width:88%;contain:content}
 .user{margin-left:auto;background:#514ba1}.assistant{background:#202b43;border:1px solid #303e5e}
 .status{font-size:12px;color:#aab5d5;min-height:20px;padding:4px 2px}
-.composer{display:flex;gap:10px;align-items:stretch}.composer input{flex:1;min-width:0;height:54px;min-height:54px;outline:none;contain:layout paint}
+.composer{display:flex;gap:10px;align-items:stretch}.composer input{flex:1;min-width:0;height:54px;min-height:54px;outline:none;contain:none;appearance:none;-webkit-appearance:none;font-size:16px;line-height:1.4;touch-action:manipulation}
 .foot{font-size:11px;color:#7f8bab;text-align:center;padding:18px 0 4px}
 @media(max-width:600px){.shell{padding:16px 12px}.panel{padding:13px;border-radius:17px;min-height:70vh}.messages{max-height:60vh}.msg{max-width:96%}.composer{gap:7px}.composer button{padding:10px}.logo{font-size:22px}}
 </style>
